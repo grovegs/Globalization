@@ -12,6 +12,7 @@ Rules for game code that uses this package. They hold in every game. The API is 
 - A method that takes display text should also accept `TextInterpolatedStringHandler`, so callers write `$"Stage {number}"` and no string is built. Read `Written`, then call `Dispose`.
 - Pick the rounding by meaning: `Floor` for what the player owns, `Ceiling` for what the player must pay, `Nearest` for everything else. A balance must never look larger than it is.
 - `PercentFormatter` takes a fraction: pass `0.05` for 5%.
+- Text a designer or developer types, such as an amount in a setting or a developer option, is read with the same formatter's `TryParse`, so it uses the notation the player sees (`1.5M`, `10aa`, `1m 30s`). Never parse a suffix table in game code.
 - `DurationStyle.Digital` is for a running clock, `DurationStyle.Narrow` for a remaining time or a length.
 - Format only when the value changed, not every frame.
 
