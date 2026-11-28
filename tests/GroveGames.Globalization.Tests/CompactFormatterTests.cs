@@ -249,4 +249,79 @@ public sealed class CompactFormatterTests
         Assert.True(CompactFormatter.TryFormat(1e15d, NumberRounding.Ceiling, destination, out _));
         Assert.True(CompactFormatter.TryFormat(1.5d, 400L, NumberRounding.Nearest, destination, out _));
     }
+
+    [Theory]
+    [InlineData(0d)]
+    [InlineData(250d)]
+    [InlineData(-9999d)]
+    [InlineData(12_345d)]
+    [InlineData(1.25e6d)]
+    [InlineData(4.2e12d)]
+    [InlineData(1.5e15d)]
+    [InlineData(7e18d)]
+    [InlineData(-1.5e6d)]
+    [InlineData(1.5e300d)]
+    public void TryParse_FormattedValue_ReadsTheDisplayedValue(double value)
+    {
+        var text = CompactFormatter.Format(value, NumberRounding.Nearest);
+
+        var parsed = CompactFormatter.TryParse(text, out double result);
+
+        Assert.True(parsed);
+        Assert.Equal(text, CompactFormatter.Format(result, NumberRounding.Nearest));
+    }
+
+    [Theory]
+    [InlineData("1.5aa", 1.5d, 15L)]
+    [InlineData("7ab", 7d, 18L)]
+    [InlineData("15ey", 15d, 399L)]
+    [InlineData("1zz", 1d, 2040L)]
+    [InlineData("1aaa", 1d, 2043L)]
+    [InlineData("-1.5M", -1.5d, 6L)]
+    [InlineData("10K", 10d, 3L)]
+    public void TryParse_LetterUnits_ReadsMantissaAndExponent(string text, double mantissa, long exponent)
+    {
+        var parsed = CompactFormatter.TryParse(text, out double resultMantissa, out long resultExponent);
+
+        Assert.True(parsed);
+        Assert.Equal(mantissa, resultMantissa);
+        Assert.Equal(exponent, resultExponent);
+    }
+
+    [Theory]
+    [InlineData(1.5d, 400L)]
+    [InlineData(1d, 2043L)]
+    [InlineData(9.99d, 30L)]
+    public void TryParse_FormattedLargeValue_RoundTrips(double mantissa, long exponent)
+    {
+        Span<char> buffer = stackalloc char[CompactFormatter.MaxLength];
+        CompactFormatter.TryFormat(mantissa, exponent, NumberRounding.Nearest, buffer, out var written);
+        var text = buffer.Slice(0, written).ToString();
+
+        var parsed = CompactFormatter.TryParse(text, out double resultMantissa, out long resultExponent);
+        CompactFormatter.TryFormat(resultMantissa, resultExponent, NumberRounding.Nearest, buffer, out var rewritten);
+
+        Assert.True(parsed);
+        Assert.Equal(text, buffer.Slice(0, rewritten).ToString());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("M")]
+    [InlineData("1m")]
+    [InlineData("1X")]
+    [InlineData("1Aa")]
+    [InlineData("1e3")]
+    [InlineData("1.2.3K")]
+    [InlineData(" 1K")]
+    [InlineData("1 K")]
+    [InlineData("--1")]
+    [InlineData("1aaaaaaaaaaaaaaa")]
+    public void TryParse_InvalidText_ReturnsFalse(string text)
+    {
+        var parsed = CompactFormatter.TryParse(text, out double _);
+
+        Assert.False(parsed);
+    }
+
 }

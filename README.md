@@ -14,6 +14,7 @@ Compact numbers, percentages, durations and Roman numerals formatted without all
 - `DurationFormatter`: seconds become `01:02:05` or `1m 30s`
 - `RomanNumeralFormatter`: integers become Roman numerals
 - Every formatter has a `TryFormat` that writes into a `Span<char>` and a `Format` that returns a string
+- Every formatter has a `TryParse` that reads exactly the text its `TryFormat` writes, so `1.5M`, `10aa`, `15%`, `1m 30s` or `XIV` typed into a setting or a developer option become values. Formatting rounds, so parsing returns the displayed value.
 - `TextInterpolatedStringHandler`: lets a method take `$"Stage {number}"` and read it as a span from a pooled buffer, with no string built
 
 ## .NET

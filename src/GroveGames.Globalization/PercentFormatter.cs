@@ -91,6 +91,41 @@ public static class PercentFormatter
         return true;
     }
 
+    public static bool TryParse(ReadOnlySpan<char> text, out double value)
+    {
+        value = 0d;
+
+        if (!TryParse(text, out var mantissa, out var exponent))
+        {
+            return false;
+        }
+
+        var result = mantissa * Math.Pow(10d, exponent);
+
+        if (double.IsInfinity(result))
+        {
+            return false;
+        }
+
+        value = result;
+        return true;
+    }
+
+    public static bool TryParse(ReadOnlySpan<char> text, out double mantissa, out long exponent)
+    {
+        mantissa = 0d;
+        exponent = 0L;
+
+        if (text.Length < 2 || text[text.Length - 1] != PercentSign || !CompactFormatter.TryParse(text.Slice(0, text.Length - 1), out var parsed, out var parsedExponent))
+        {
+            return false;
+        }
+
+        mantissa = parsed;
+        exponent = parsedExponent - PercentExponent;
+        return true;
+    }
+
     private static bool TryFormatPercentage(double percentage, Span<char> destination, out int charsWritten)
     {
         if (double.IsNaN(percentage) || double.IsInfinity(percentage))

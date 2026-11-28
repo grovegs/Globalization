@@ -139,4 +139,84 @@ public sealed class DurationFormatterTests
 
         Assert.Equal("16777217s", buffer.Slice(0, written).ToString());
     }
+
+    [Theory]
+    [InlineData(0, DurationStyle.Digital)]
+    [InlineData(55, DurationStyle.Digital)]
+    [InlineData(90, DurationStyle.Digital)]
+    [InlineData(3725, DurationStyle.Digital)]
+    [InlineData(0, DurationStyle.Narrow)]
+    [InlineData(55, DurationStyle.Narrow)]
+    [InlineData(60, DurationStyle.Narrow)]
+    [InlineData(90, DurationStyle.Narrow)]
+    [InlineData(3600, DurationStyle.Narrow)]
+    [InlineData(29520, DurationStyle.Narrow)]
+    [InlineData(93600, DurationStyle.Narrow)]
+    public void TryParse_FormattedDuration_ReadsTheDisplayedSeconds(int seconds, DurationStyle style)
+    {
+        var text = DurationFormatter.Format(seconds, style);
+
+        var parsed = DurationFormatter.TryParse(text, out var result);
+
+        Assert.True(parsed);
+        Assert.Equal(text, DurationFormatter.Format(result, style));
+    }
+
+    [Theory]
+    [InlineData("01:30", 90)]
+    [InlineData("01:02:05", 3725)]
+    [InlineData("1d 2h", 93600)]
+    [InlineData("1m 30s", 90)]
+    [InlineData("55s", 55)]
+    public void TryParse_Text_ReturnsSeconds(string text, int expected)
+    {
+        var parsed = DurationFormatter.TryParse(text, out var seconds);
+
+        Assert.True(parsed);
+        Assert.Equal(expected, seconds);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("1:30")]
+    [InlineData("01:60")]
+    [InlineData("1h 2s")]
+    [InlineData("2m 1h")]
+    [InlineData("1x")]
+    [InlineData("-1s")]
+    [InlineData("1m  30s")]
+    public void TryParse_InvalidText_ReturnsFalse(string text)
+    {
+        var parsed = DurationFormatter.TryParse(text, out _);
+
+        Assert.False(parsed);
+    }
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(12f)]
+    [InlineData(1.25f)]
+    [InlineData(2.5f)]
+    public void TryParseSeconds_FormattedSeconds_ReadsTheDisplayedSeconds(float seconds)
+    {
+        var text = DurationFormatter.FormatSeconds(seconds);
+
+        var parsed = DurationFormatter.TryParseSeconds(text, out var result);
+
+        Assert.True(parsed);
+        Assert.Equal(text, DurationFormatter.FormatSeconds((float)result));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("s")]
+    [InlineData("12")]
+    [InlineData("-1s")]
+    public void TryParseSeconds_InvalidText_ReturnsFalse(string text)
+    {
+        var parsed = DurationFormatter.TryParseSeconds(text, out _);
+
+        Assert.False(parsed);
+    }
+
 }

@@ -123,6 +123,149 @@ public static class DurationFormatter
         return writer.Complete(out charsWritten);
     }
 
+    public static bool TryParse(ReadOnlySpan<char> text, out int seconds)
+    {
+        seconds = 0;
+
+        if (text.IndexOf(':') >= 0)
+        {
+            return TryParseDigital(text, out seconds);
+        }
+
+        var space = text.IndexOf(' ');
+
+        if (space < 0)
+        {
+            return TryParseUnit(text, out var unit, out var value) && TryCombine(value, unit, 0, '\0', out seconds);
+        }
+
+        if (!TryParseUnit(text.Slice(0, space), out var majorUnit, out var major) || !TryParseUnit(text.Slice(space + 1), out var minorUnit, out var minor) || !IsAdjacent(majorUnit, minorUnit))
+        {
+            return false;
+        }
+
+        return TryCombine(major, majorUnit, minor, minorUnit, out seconds);
+    }
+
+    public static bool TryParseSeconds(ReadOnlySpan<char> text, out double seconds)
+    {
+        seconds = 0d;
+
+        if (text.Length < 2 || text[text.Length - 1] != 's')
+        {
+            return false;
+        }
+
+        var number = text.Slice(0, text.Length - 1);
+
+        for (var i = 0; i < number.Length; i++)
+        {
+            if ((number[i] < '0' || number[i] > '9') && number[i] != '.')
+            {
+                return false;
+            }
+        }
+
+        return double.TryParse(number, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out seconds);
+    }
+
+    private static bool TryParseDigital(ReadOnlySpan<char> text, out int seconds)
+    {
+        seconds = 0;
+
+        if (text.Length != 5 && text.Length != 8)
+        {
+            return false;
+        }
+
+        var total = 0;
+
+        for (var i = 0; i < text.Length; i += 3)
+        {
+            if (i > 0 && text[i - 1] != ':')
+            {
+                return false;
+            }
+
+            if (!TryParseTwoDigits(text.Slice(i, 2), out var part) || (i > 0 && part >= Minute))
+            {
+                return false;
+            }
+
+            total = total * Minute + part;
+        }
+
+        seconds = total;
+        return true;
+    }
+
+    private static bool TryParseTwoDigits(ReadOnlySpan<char> text, out int value)
+    {
+        value = 0;
+
+        if (text[0] < '0' || text[0] > '9' || text[1] < '0' || text[1] > '9')
+        {
+            return false;
+        }
+
+        value = (text[0] - '0') * 10 + (text[1] - '0');
+        return true;
+    }
+
+    private static bool TryParseUnit(ReadOnlySpan<char> text, out char unit, out int value)
+    {
+        unit = '\0';
+        value = 0;
+
+        if (text.Length < 2)
+        {
+            return false;
+        }
+
+        unit = text[text.Length - 1];
+
+        if (unit != 'd' && unit != 'h' && unit != 'm' && unit != 's')
+        {
+            return false;
+        }
+
+        var number = text.Slice(0, text.Length - 1);
+
+        for (var i = 0; i < number.Length; i++)
+        {
+            if (number[i] < '0' || number[i] > '9')
+            {
+                return false;
+            }
+        }
+
+        return int.TryParse(number, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out value);
+    }
+
+    private static bool IsAdjacent(char major, char minor)
+    {
+        return (major == 'd' && minor == 'h') || (major == 'h' && minor == 'm') || (major == 'm' && minor == 's');
+    }
+
+    private static bool TryCombine(int major, char majorUnit, int minor, char minorUnit, out int seconds)
+    {
+        var total = (long)major * GetUnitSeconds(majorUnit) + (long)minor * GetUnitSeconds(minorUnit);
+        seconds = total > int.MaxValue ? 0 : (int)total;
+        return total <= int.MaxValue;
+    }
+
+    private static int GetUnitSeconds(char unit)
+    {
+        return unit switch
+        {
+            'd' => Day,
+            'h' => Hour,
+            'm' => Minute,
+            's' => 1,
+            _ => 0
+        };
+    }
+
     private static void WriteDigital(ref FormatWriter writer, int seconds)
     {
         if (seconds >= Hour)
