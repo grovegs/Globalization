@@ -133,6 +133,135 @@ public static class CompactFormatter
         return writer.Complete(out charsWritten);
     }
 
+    public static bool TryParse(ReadOnlySpan<char> text, out double value)
+    {
+        value = 0d;
+
+        if (!TryParse(text, out var mantissa, out var exponent))
+        {
+            return false;
+        }
+
+        var result = mantissa * Math.Pow(10d, exponent);
+
+        if (double.IsInfinity(result))
+        {
+            return false;
+        }
+
+        value = result;
+        return true;
+    }
+
+    public static bool TryParse(ReadOnlySpan<char> text, out double mantissa, out long exponent)
+    {
+        mantissa = 0d;
+        exponent = 0L;
+        var unitStart = text.Length;
+
+        while (unitStart > 0 && char.IsLetter(text[unitStart - 1]))
+        {
+            unitStart--;
+        }
+
+        var number = text.Slice(0, unitStart);
+
+        if (number.Length == 0 || !IsPlainNumber(number) || !double.TryParse(number, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed))
+        {
+            return false;
+        }
+
+        if (!TryParseUnit(text.Slice(unitStart), out var group))
+        {
+            return false;
+        }
+
+        mantissa = parsed;
+        exponent = group * GroupDigits;
+        return true;
+    }
+
+    private static bool IsPlainNumber(ReadOnlySpan<char> number)
+    {
+        var start = number[0] == '-' ? 1 : 0;
+        var hasDigit = false;
+        var hasPoint = false;
+
+        for (var i = start; i < number.Length; i++)
+        {
+            var character = number[i];
+
+            if (character >= '0' && character <= '9')
+            {
+                hasDigit = true;
+                continue;
+            }
+
+            if (character != '.' || hasPoint)
+            {
+                return false;
+            }
+
+            hasPoint = true;
+        }
+
+        return hasDigit;
+    }
+
+    private static bool TryParseUnit(ReadOnlySpan<char> unit, out long group)
+    {
+        group = 0L;
+
+        if (unit.Length == 0)
+        {
+            return true;
+        }
+
+        if (unit.Length == 1)
+        {
+            var index = Array.IndexOf(s_namedUnits, unit[0]);
+
+            if (index < 0)
+            {
+                return false;
+            }
+
+            group = index + 1;
+            return true;
+        }
+
+        if (unit.Length > MaxLetterCount)
+        {
+            return false;
+        }
+
+        var offset = 0L;
+        var combinations = (long)AlphabetLength * AlphabetLength;
+
+        for (var letterCount = FirstLetterCount; letterCount < unit.Length; letterCount++)
+        {
+            offset += combinations;
+            combinations *= AlphabetLength;
+        }
+
+        var position = 0L;
+
+        for (var i = 0; i < unit.Length; i++)
+        {
+            var letter = unit[i];
+
+            if (letter < 'a' || letter > 'z' || position > (long.MaxValue - AlphabetLength) / AlphabetLength)
+            {
+                return false;
+            }
+
+            position = position * AlphabetLength + (letter - 'a');
+        }
+
+        group = NamedUnitCount + 1 + offset + position;
+        return group <= MaxExponent / GroupDigits;
+    }
+
     private static bool TryWritePlain(ref FormatWriter writer, bool negative, double magnitude, NumberRounding rounding)
     {
         var units = RoundToUnits(magnitude, 0, rounding);

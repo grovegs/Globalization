@@ -38,6 +38,51 @@ public static class RomanNumeralFormatter
         return true;
     }
 
+    public static bool TryParse(ReadOnlySpan<char> text, out int value)
+    {
+        value = 0;
+
+        if (text.Length == 0)
+        {
+            return false;
+        }
+
+        var position = 0;
+        var total = 0L;
+
+        for (var i = 0; i < s_values.Length && position < text.Length; i++)
+        {
+            var numeral = s_numerals[i].AsSpan();
+
+            while (position + numeral.Length <= text.Length && text.Slice(position, numeral.Length).SequenceEqual(numeral))
+            {
+                total += s_values[i];
+                position += numeral.Length;
+
+                if (total > int.MaxValue)
+                {
+                    return false;
+                }
+            }
+        }
+
+        if (position != text.Length || GetLength((int)total) != text.Length)
+        {
+            return false;
+        }
+
+        Span<char> written = stackalloc char[text.Length];
+        Write(written, (int)total);
+
+        if (!written.SequenceEqual(text))
+        {
+            return false;
+        }
+
+        value = (int)total;
+        return true;
+    }
+
     public static int GetLength(int value)
     {
         var length = 0;

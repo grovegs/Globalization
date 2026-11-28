@@ -29,4 +29,39 @@ public sealed class RomanNumeralFormatterTests
         Assert.True(formatted);
         Assert.Equal(0, allocated);
     }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(9)]
+    [InlineData(14)]
+    [InlineData(40)]
+    [InlineData(90)]
+    [InlineData(400)]
+    [InlineData(1994)]
+    [InlineData(3999)]
+    public void TryParse_FormattedNumeral_ReadsTheValue(int value)
+    {
+        var text = RomanNumeralFormatter.Format(value);
+
+        var parsed = RomanNumeralFormatter.TryParse(text, out var result);
+
+        Assert.True(parsed);
+        Assert.Equal(value, result);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("IIII")]
+    [InlineData("IC")]
+    [InlineData("VX")]
+    [InlineData("xiv")]
+    [InlineData("XIVA")]
+    public void TryParse_NonCanonicalText_ReturnsFalse(string text)
+    {
+        var parsed = RomanNumeralFormatter.TryParse(text, out _);
+
+        Assert.False(parsed);
+    }
+
 }

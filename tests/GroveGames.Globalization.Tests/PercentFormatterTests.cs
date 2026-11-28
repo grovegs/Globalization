@@ -183,4 +183,46 @@ public sealed class PercentFormatterTests
 
         Assert.Equal(PercentFormatter.Format(99_949_999L), buffer.Slice(0, written).ToString());
     }
+
+    [Theory]
+    [InlineData(0d)]
+    [InlineData(0.05d)]
+    [InlineData(0.1576d)]
+    [InlineData(1.5d)]
+    [InlineData(-0.05d)]
+    [InlineData(1_230d)]
+    [InlineData(1.5e11d)]
+    public void TryParse_FormattedValue_ReadsTheDisplayedValue(double value)
+    {
+        var text = PercentFormatter.Format(value);
+
+        var parsed = PercentFormatter.TryParse(text, out double result);
+
+        Assert.True(parsed);
+        Assert.Equal(text, PercentFormatter.Format(result));
+    }
+
+    [Fact]
+    public void TryParse_Percent_ReturnsTheFraction()
+    {
+        var parsed = PercentFormatter.TryParse("5%", out double mantissa, out long exponent);
+
+        Assert.True(parsed);
+        Assert.Equal(5d, mantissa);
+        Assert.Equal(-2L, exponent);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("%")]
+    [InlineData("5")]
+    [InlineData("5 %")]
+    [InlineData("5%%")]
+    public void TryParse_InvalidText_ReturnsFalse(string text)
+    {
+        var parsed = PercentFormatter.TryParse(text, out double _);
+
+        Assert.False(parsed);
+    }
+
 }
