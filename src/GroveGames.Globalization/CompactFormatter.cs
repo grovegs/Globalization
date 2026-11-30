@@ -133,6 +133,29 @@ public static class CompactFormatter
         return writer.Complete(out charsWritten);
     }
 
+    public static double Round(double value, NumberRounding rounding)
+    {
+        Span<char> buffer = stackalloc char[MaxLength];
+
+        if (!TryFormat(value, rounding, buffer, out var written) || !TryParse(buffer.Slice(0, written), out double mantissa, out long exponent))
+        {
+            return value;
+        }
+
+        return exponent == 0L ? mantissa : Math.Round(mantissa * s_powersOfTen[CompactDigits - 1]) * Math.Pow(10d, exponent - (CompactDigits - 1));
+    }
+
+    public static void Round(double mantissa, long exponent, NumberRounding rounding, out double roundedMantissa, out long roundedExponent)
+    {
+        Span<char> buffer = stackalloc char[MaxLength];
+
+        if (!TryFormat(mantissa, exponent, rounding, buffer, out var written) || !TryParse(buffer.Slice(0, written), out roundedMantissa, out roundedExponent))
+        {
+            roundedMantissa = mantissa;
+            roundedExponent = exponent;
+        }
+    }
+
     public static bool TryParse(ReadOnlySpan<char> text, out double value)
     {
         value = 0d;
