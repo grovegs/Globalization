@@ -15,7 +15,6 @@ Compact numbers, percentages, durations and Roman numerals formatted without all
 - `RomanNumeralFormatter`: integers become Roman numerals
 - Every formatter has a `TryFormat` that writes into a `Span<char>` and a `Format` that returns a string
 - Every formatter has a `TryParse` that reads exactly the text its `TryFormat` writes, so `1.5M`, `10aa`, `15%`, `1m 30s` or `XIV` typed into a setting or a developer option become values. Formatting rounds, so parsing returns the displayed value.
-- `CompactFormatter.Round` returns the value `TryFormat` shows with the same rounding, for example to make a price exactly what its label says
 - `TextInterpolatedStringHandler`: lets a method take `$"Stage {number}"` and read it as a span from a pooled buffer, with no string built
 
 ## .NET
@@ -39,11 +38,7 @@ var tier = RomanNumeralFormatter.Format(4);
 
 Span<char> buffer = stackalloc char[CompactFormatter.MaxLength];
 CompactFormatter.TryFormat(12345d, NumberRounding.Floor, buffer, out var written);
-
-var cost = CompactFormatter.Round(1_231_000d, NumberRounding.Ceiling);
 ```
-
-`Round` gives `1240000` here, the value behind the `1.24M` label. A price rounded up this way and shown with `Ceiling`, next to a balance shown with `Floor`, makes the shown balance at least the shown price exactly when the player can pay.
 
 A method that takes text can accept an interpolated string without a string being built. Read `Written`, then call `Dispose` to return the buffer:
 
@@ -63,7 +58,6 @@ label.SetText($"Reach Stage {stage}");
 
 ```csharp
 CompactFormatter.TryFormat(1.5d, 400L, NumberRounding.Nearest, buffer, out written);
-CompactFormatter.Round(1.231d, 400L, NumberRounding.Ceiling, out var mantissa, out var exponent);
 PercentFormatter.TryFormat(1.9d, 6L, buffer, out written);
 ```
 
