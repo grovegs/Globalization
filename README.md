@@ -1,7 +1,7 @@
 # GroveGames.Globalization
 
 [![Build Status](https://github.com/grovegs/Globalization/actions/workflows/release.yml/badge.svg)](https://github.com/grovegs/Globalization/actions/workflows/release.yml)
-[![Tests](https://github.com/grovegs/Globalization/actions/workflows/tests.yml/badge.svg)](https://github.com/grovegs/Globalization/actions/workflows/tests.yml)
+[![Checks](https://github.com/grovegs/Globalization/actions/workflows/checks.yml/badge.svg)](https://github.com/grovegs/Globalization/actions/workflows/checks.yml)
 [![NuGet](https://img.shields.io/nuget/v/GroveGames.Globalization)](https://www.nuget.org/packages/GroveGames.Globalization)
 [![Latest Release](https://img.shields.io/github/v/release/grovegs/Globalization)](https://github.com/grovegs/Globalization/releases/latest)
 
