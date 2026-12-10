@@ -3,7 +3,7 @@
   "version": "0.6.0",
   "displayName": "GroveGames.Globalization",
   "description": "Compact numbers, percentages, durations and Roman numerals formatted without allocations for .NET and Unity",
-  "unity": "2022.3",
+  "unity": "6000.7",
   "documentationUrl": "https://github.com/grovegs/Globalization",
   "changelogUrl": "https://github.com/grovegs/Globalization/releases",
   "licensesUrl": "https://github.com/grovegs/Globalization/blob/main/LICENSE",
