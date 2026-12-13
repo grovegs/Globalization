@@ -1,0 +1,25 @@
+{
+    "name": "GroveGames.Globalization.Unity.DependencyInjection",
+    "rootNamespace": "GroveGames.Globalization.Unity",
+    "references": [
+        "GroveGames.Globalization.Unity",
+        "GroveGames.DependencyInjection.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "GROVEGAMES_DEPENDENCYINJECTION"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.grovegames.dependencyinjection",
+            "expression": "0.6.0",
+            "define": "GROVEGAMES_DEPENDENCYINJECTION"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,6 +1,6 @@
 ---
 name: grovegames-globalization
-description: Rules for formatting numbers, percentages, durations and Roman numerals for the player with GroveGames.Globalization. Use when writing or reviewing code that turns a value into text for a label, such as a price, a balance, a bonus, a timer, a countdown or a tier.
+description: Rules for formatting numbers, percentages, durations and Roman numerals for the player, and for reading the device region, with GroveGames.Globalization. Use when writing or reviewing code that turns a value into text for a label, such as a price, a balance, a bonus, a timer, a countdown or a tier, or that depends on the device region.
 ---
 
 # Using GroveGames.Globalization
@@ -15,3 +15,4 @@ Rules for game code that uses this package. They hold in every game. The API is 
 - Text a designer or developer types, such as an amount in a setting or a developer option, is read with the same formatter's `TryParse`, so it uses the notation the player sees (`1.5M`, `10aa`, `1m 30s`). Never parse a suffix table in game code.
 - `DurationStyle.Digital` is for a running clock, `DurationStyle.Narrow` for a remaining time or a length.
 - Format only when the value changed, not every frame.
+- Read the device region through `ILocale.TryGetRegionCode`, never from `CultureInfo` or `RegionInfo` in game code. Handle the false case: some devices have no region. The region is a device setting, not the player's location.
