@@ -16,6 +16,7 @@ Compact numbers, percentages, durations and Roman numerals formatted without all
 - Every formatter has a `TryFormat` that writes into a `Span<char>` and a `Format` that returns a string
 - Every formatter has a `TryParse` that reads exactly the text its `TryFormat` writes, so `1.5M`, `10aa`, `15%`, `1m 30s` or `XIV` typed into a setting or a developer option become values. Formatting rounds, so parsing returns the displayed value.
 - `TextInterpolatedStringHandler`: lets a method take `$"Stage {number}"` and read it as a span from a pooled buffer, with no string built
+- `ILocale`: the device's locale settings, starting with its region as a two-letter ISO 3166 code (`DE`, `TR`). In Unity, `UnityLocale` reads it natively on iOS and Android
 
 ## .NET
 
@@ -85,7 +86,23 @@ The output does not depend on the current culture. `TryFormat` returns `false` w
 
 ### Usage
 
-All formatters are in the core namespace, `GroveGames.Globalization`. The Unity package adds no types; it makes the core available to asmdefs that reference `GroveGames.Globalization.Unity`.
+All formatters and `ILocale` are in the core namespace, `GroveGames.Globalization`. The Unity package adds `UnityLocale`, which reads the region from the system locale on iOS and Android and from the current culture elsewhere:
+
+```csharp
+using GroveGames.Globalization;
+using GroveGames.Globalization.Unity;
+
+ILocale locale = new UnityLocale();
+
+if (locale.TryGetRegionCode(out var regionCode))
+{
+    Debug.Log(regionCode);
+}
+```
+
+`TryGetRegionCode` returns false and an empty code when the device has no region or it is not two letters. The region is the device setting, not where the player is.
+
+With GroveGames.DependencyInjection, register it with `builder.AddLocale()`, which resolves `ILocale` as `UnityLocale`. Tests use `FakeLocale` from the `GroveGames.Globalization.Unity.Testing` assembly.
 
 ## Development
 
