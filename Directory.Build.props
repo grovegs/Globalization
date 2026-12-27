@@ -26,8 +26,8 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageIcon>Icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Description>Compact numbers, percentages, durations and Roman numerals formatted without allocations for .NET and Unity</Description>
-    <PackageTags>globalization;formatting;numbers;duration;unity</PackageTags>
+    <Description>Compact numbers, percentages, durations and Roman numerals in C# for Unity and .NET, formatted without allocations.</Description>
+    <PackageTags>formatting;number-formatting;globalization;unity;gamedev</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

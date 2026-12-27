@@ -1,11 +1,11 @@
 # GroveGames.Globalization
 
+Compact numbers, percentages, durations and Roman numerals in C# for Unity and .NET, formatted without allocations.
+
 [![Build Status](https://github.com/grovegs/Globalization/actions/workflows/release.yml/badge.svg)](https://github.com/grovegs/Globalization/actions/workflows/release.yml)
 [![Checks](https://github.com/grovegs/Globalization/actions/workflows/checks.yml/badge.svg)](https://github.com/grovegs/Globalization/actions/workflows/checks.yml)
 [![NuGet](https://img.shields.io/nuget/v/GroveGames.Globalization)](https://www.nuget.org/packages/GroveGames.Globalization)
 [![Latest Release](https://img.shields.io/github/v/release/grovegs/Globalization)](https://github.com/grovegs/Globalization/releases/latest)
-
-Compact numbers, percentages, durations and Roman numerals formatted without allocations for .NET and Unity
 
 ## Features
 
@@ -69,20 +69,20 @@ The output does not depend on the current culture. `TryFormat` returns `false` w
 ### Installation
 
 1. Install the core package via [NuGetForUnity](https://github.com/GlitchEnzo/NuGetForUnity):
-   - Open Window > NuGet > Manage NuGet Packages
-   - Search for `GroveGames.Globalization` and install
+    - Open Window > NuGet > Manage NuGet Packages
+    - Search for `GroveGames.Globalization` and install
 
 2. Add the Unity package via Git URL:
-   - Open Package Manager (Window > Package Manager)
-   - Click "+" > "Add package from git URL"
-   - Enter: `https://github.com/grovegs/Globalization.git?path=src/GroveGames.Globalization.Unity/Packages/com.grovegames.globalization`
+    - Open Package Manager (Window > Package Manager)
+    - Click "+" > "Add package from git URL"
+    - Enter: `https://github.com/grovegs/Globalization.git?path=src/GroveGames.Globalization.Unity/Packages/com.grovegames.globalization`
 
 3. Create a `csc.rsp` file in your `Assets/` directory with the following content to enable C# 10 features:
 
-   ```text
-   -langversion:10
-   -nullable:enable
-   ```
+    ```text
+    -langversion:10
+    -nullable:enable
+    ```
 
 ### Usage
 
