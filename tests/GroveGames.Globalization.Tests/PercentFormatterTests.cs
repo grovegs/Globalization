@@ -1,4 +1,4 @@
-﻿namespace GroveGames.Globalization.Tests;
+namespace GroveGames.Globalization.Tests;
 
 public sealed class PercentFormatterTests
 {

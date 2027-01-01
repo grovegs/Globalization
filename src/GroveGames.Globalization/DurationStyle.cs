@@ -1,4 +1,4 @@
-﻿namespace GroveGames.Globalization;
+namespace GroveGames.Globalization;
 
 public enum DurationStyle
 {
