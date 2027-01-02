@@ -2,7 +2,7 @@
   "name": "com.grovegames.globalization",
   "version": "0.8.0",
   "displayName": "GroveGames.Globalization",
-  "description": "Compact numbers, percentages, durations and Roman numerals formatted without allocations for .NET and Unity",
+  "description": "Show 12345 as 12.3K and 90 seconds as 1m 30s: numbers, percentages, durations and Roman numerals without allocations. C# for Unity and .NET.",
   "unity": "6000.7",
   "documentationUrl": "https://github.com/grovegs/Globalization",
   "changelogUrl": "https://github.com/grovegs/Globalization/releases",

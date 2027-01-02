@@ -1,6 +1,6 @@
 # GroveGames.Globalization
 
-Compact numbers, percentages, durations and Roman numerals in C# for Unity and .NET, formatted without allocations.
+Show 12345 as 12.3K and 90 seconds as 1m 30s: numbers, percentages, durations and Roman numerals without allocations. C# for Unity and .NET.
 
 [![Build Status](https://github.com/grovegs/Globalization/actions/workflows/release.yml/badge.svg)](https://github.com/grovegs/Globalization/actions/workflows/release.yml)
 [![Checks](https://github.com/grovegs/Globalization/actions/workflows/checks.yml/badge.svg)](https://github.com/grovegs/Globalization/actions/workflows/checks.yml)
