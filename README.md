@@ -1,6 +1,6 @@
 # GroveGames.Globalization
 
-Compact numbers, percentages, durations and Roman numerals in C# for Unity and .NET, formatted without allocations.
+Compact numbers, percentages, durations and Roman numerals in C# for Unity and .NET, formatted without allocations and parsed back.
 
 [![Build Status](https://github.com/grovegs/Globalization/actions/workflows/release.yml/badge.svg)](https://github.com/grovegs/Globalization/actions/workflows/release.yml)
 [![Checks](https://github.com/grovegs/Globalization/actions/workflows/checks.yml/badge.svg)](https://github.com/grovegs/Globalization/actions/workflows/checks.yml)

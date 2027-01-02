@@ -2,7 +2,7 @@
   "name": "com.grovegames.globalization",
   "version": "0.8.0",
   "displayName": "GroveGames.Globalization",
-  "description": "Compact numbers, percentages, durations and Roman numerals formatted without allocations for .NET and Unity",
+  "description": "Compact numbers, percentages, durations and Roman numerals in C# for Unity and .NET, formatted without allocations and parsed back.",
   "unity": "6000.7",
   "documentationUrl": "https://github.com/grovegs/Globalization",
   "changelogUrl": "https://github.com/grovegs/Globalization/releases",
